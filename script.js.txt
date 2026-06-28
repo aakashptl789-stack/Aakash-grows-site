@@ -1,0 +1,178 @@
+// ===== Footer year =====
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// ===== Nav background on scroll =====
+const nav = document.querySelector('.nav');
+window.addEventListener('scroll', () => {
+  nav.style.background = window.scrollY > 40 ? 'rgba(6,6,8,.9)' : 'rgba(6,6,8,.65)';
+});
+
+// ===== Reveal on scroll =====
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = 1;
+      e.target.style.transform = 'none';
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.card,.step,.result-card,.faq-item,.about-img,.about-text').forEach(el => {
+  el.style.opacity = 0;
+  el.style.transform = 'translateY(24px)';
+  el.style.transition = 'opacity .6s ease, transform .6s ease';
+  io.observe(el);
+});
+
+/* =========================================================
+   CUSTOM CHATBOT  (rule-based, no backend needed)
+   Answers questions about the service / offer.
+========================================================= */
+const CAL = 'https://calendly.com/aakashptl789';
+const IG = 'https://www.instagram.com/aakashgrows';
+const X = 'https://x.com/aakashh789';
+
+const KB = [
+  {
+    keys: ['price', 'pricing', 'cost', 'how much', 'fee', 'charge', 'investment', 'expensive'],
+    a: `Pricing depends on your offer, your current content, and how hands-on you want me to be. The best way to get an exact number is a quick free strategy call, we'll scope it there. <a href="${CAL}" target="_blank">Book a call.</a>`
+  },
+  {
+    keys: ['who is this for', 'who is it for', 'right for me', 'who do you work', 'fit for', 'is this for'],
+    a: `This is built for <strong>sales coaches, closers, and high-ticket experts</strong> who want more qualified leads and booked calls from Instagram, without paid ads or DM spam.`
+  },
+  {
+    keys: ['ads', 'paid', 'ad spend', 'organic'],
+    a: `It's <strong>100% organic</strong>. No ad spend. We engineer content the algorithm pushes to cold, qualified audiences for free. Over 90% of the reach in our client results comes from non-followers.`
+  },
+  {
+    keys: ['follower', 'following', 'small account', 'start from', 'no audience'],
+    a: `You don't need a big following. The whole system is built around reaching <strong>non-followers</strong>. Followers are a byproduct, not the goal. Some of the best results came from small accounts.`
+  },
+  {
+    keys: ['time', 'how long does it take me', 'busy', 'hours', 'commitment', 'effort'],
+    a: `It's <strong>done-with-you</strong>. I handle strategy, hooks, scripting and the VSL structure, you mainly record. Usually a couple of focused hours a week.`
+  },
+  {
+    keys: ['result', 'how fast', 'when will i see', 'timeline', 'how long until', 'work'],
+    a: `Reach often jumps in the first few weeks. Our client screenshots show 180% to 444% reach growth. Booked calls follow as content compounds. It's a repeatable system, not a one-off viral fluke. <a href="#results">See the results.</a>`
+  },
+  {
+    keys: ['vsl', 'system', 'how does it work', 'what do you do', 'process', 'how it works'],
+    a: `The <strong>Organic VSL Content System</strong> has 4 steps: 1) Offer and positioning audit, 2) Viral-hook content strategy, 3) VSL funnel baked into every post, 4) Booked calls on autopilot. <a href="#system">Full breakdown.</a>`
+  },
+  {
+    keys: ['lead', 'qualified', 'client', 'sales', 'close'],
+    a: `That's the entire focus: qualified, ready-to-buy leads, not tire-kickers. Content is engineered so viewers self-qualify and warm up before they ever land in your DMs.`
+  },
+  {
+    keys: ['book', 'call', 'schedule', 'meeting', 'consult', 'strategy call', 'get started', 'sign up', 'start'],
+    a: `Let's do it. Grab a free 1-on-1 strategy call and we'll map your lead machine: <a href="${CAL}" target="_blank">Book your call.</a>`
+  },
+  {
+    keys: ['instagram', 'ig', 'social', 'profile', 'handle'],
+    a: `You can find me on Instagram <a href="${IG}" target="_blank">@aakashgrows</a> and on X <a href="${X}" target="_blank">@aakashh789</a>.`
+  },
+  {
+    keys: ['x ', 'twitter'],
+    a: `I'm on X here: <a href="${X}" target="_blank">@aakashh789</a> and Instagram <a href="${IG}" target="_blank">@aakashgrows</a>.`
+  },
+  {
+    keys: ['who are you', 'about you', 'aakash', 'your name', 'experience'],
+    a: `I'm Aakash. I help sales coaches grow on Instagram with organic content built to sell, no ads, no follow/unfollow games. I'm obsessed with one number: qualified leads your content puts in front of you.`
+  },
+  {
+    keys: ['niche', 'industry', 'only coaches', 'coach'],
+    a: `My sweet spot is <strong>sales coaches and high-ticket experts</strong>. If you sell a premium offer and want qualified leads from Instagram, you're likely a fit. Not sure? <a href="${CAL}" target="_blank">Ask me on a call.</a>`
+  },
+  {
+    keys: ['guarantee', 'refund', 'risk'],
+    a: `We'll talk specifics on the call, but the philosophy is simple: a repeatable content system that's already produced 180% to 444% reach growth for clients. Book a call and I'll show you exactly what I'd do for your account. <a href="${CAL}" target="_blank">Book.</a>`
+  },
+  {
+    keys: ['hi', 'hello', 'hey', 'yo', 'sup'],
+    a: `Hey! I'm the Aakash Grows assistant. Ask me about the content system, pricing, results, or how to book a call.`
+  },
+  {
+    keys: ['thank', 'thanks', 'appreciate'],
+    a: `Anytime! When you're ready, the next step is a free strategy call: <a href="${CAL}" target="_blank">Book here.</a>`
+  }
+];
+
+const FALLBACK = `Great question! I can answer that fastest live. Book a quick free strategy call and I'll walk you through it: <a href="${CAL}" target="_blank">Book a call.</a> Or ask me about pricing, results, or how the system works.`;
+
+const QUICK = ['How does it work?', 'Is this paid ads?', 'How much does it cost?', 'See results', 'Book a call'];
+
+const chatToggle = document.getElementById('chatToggle');
+const chatWindow = document.getElementById('chatWindow');
+const chatClose = document.getElementById('chatClose');
+const chatBody = document.getElementById('chatBody');
+const chatForm = document.getElementById('chatForm');
+const chatText = document.getElementById('chatText');
+const chatQuick = document.getElementById('chatQuick');
+
+function addMsg(text, who) {
+  const div = document.createElement('div');
+  div.className = `msg ${who}`;
+  div.innerHTML = text;
+  chatBody.appendChild(div);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function botReply(q) {
+  const text = q.toLowerCase();
+  // special: "see results" scrolls
+  if (text.includes('see results') || text === 'results') {
+    addMsg(`Here are the client results. Scroll down on the page to see the full grid. <a href="#results">Jump to results.</a>`, 'bot');
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  let best = null, bestScore = 0;
+  KB.forEach(item => {
+    let score = 0;
+    item.keys.forEach(k => { if (text.includes(k)) score += k.length; });
+    if (score > bestScore) { bestScore = score; best = item; }
+  });
+  setTimeout(() => addMsg(best ? best.a : FALLBACK, 'bot'), 350);
+}
+
+function send(q) {
+  if (!q.trim()) return;
+  addMsg(q, 'user');
+  botReply(q);
+}
+
+chatForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const q = chatText.value;
+  chatText.value = '';
+  send(q);
+});
+
+QUICK.forEach(label => {
+  const chip = document.createElement('button');
+  chip.className = 'quick-chip';
+  chip.type = 'button';
+  chip.textContent = label;
+  chip.addEventListener('click', () => send(label));
+  chatQuick.appendChild(chip);
+});
+
+let greeted = false;
+function openChat() {
+  chatWindow.classList.add('open');
+  chatWindow.setAttribute('aria-hidden', 'false');
+  chatToggle.classList.add('open');
+  if (!greeted) {
+    addMsg(`Hey! I'm the <strong>Aakash Grows</strong> assistant. Ask me anything about how we get sales coaches more qualified leads through organic Instagram content.`, 'bot');
+    greeted = true;
+  }
+  chatText.focus();
+}
+function closeChat() {
+  chatWindow.classList.remove('open');
+  chatWindow.setAttribute('aria-hidden', 'true');
+  chatToggle.classList.remove('open');
+}
+chatToggle.addEventListener('click', () => chatWindow.classList.contains('open') ? closeChat() : openChat());
+chatClose.addEventListener('click', closeChat);
